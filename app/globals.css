@@ -74,7 +74,7 @@ html { -webkit-text-size-adjust:100%; }
   .page { padding:14px 10px 48px; }
   .nav { padding:0 8px; gap:0; }
   .nav a { padding:12px 10px; }
-  .brand { display:none; }
+  .brand span { display:none; }
   .logout { margin-left:8px; padding:6px 10px; }
   .head { gap:8px; }
   .head h2 { font-size:18px; flex:1 1 100%; margin-right:0; }
@@ -100,3 +100,5 @@ html { -webkit-text-size-adjust:100%; }
 @media (max-width: 420px) {
   .stats { grid-template-columns:1fr; }
 }
+.brand { display:flex; align-items:center; gap:8px; }
+.login-logo { display:flex; justify-content:center; }

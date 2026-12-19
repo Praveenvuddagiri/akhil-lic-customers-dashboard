@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { jfetch } from "@/components/ui";
+import Logo from "@/components/Logo";
 
 export default function Login() {
   const router = useRouter();
@@ -27,7 +28,7 @@ export default function Login() {
   return (
     <div className="login-bg">
       <form className="login-card" onSubmit={submit}>
-        <div className="login-logo">🛡️</div>
+        <div className="login-logo"><Logo size={64} /></div>
         <h1>LIC Dashboard</h1>
         <p className="muted">Sign in to manage your customers</p>
 
