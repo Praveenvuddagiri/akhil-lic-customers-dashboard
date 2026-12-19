@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import Logo from "@/components/Logo";
 import { usePathname, useRouter } from "next/navigation";
 
 const TABS = [
@@ -23,7 +22,7 @@ export default function Nav() {
   }
   return (
     <nav className="nav">
-      <strong className="brand"><Logo size={30} /> <span>LIC Dashboard</span></strong>
+      <strong className="brand">LIC Dashboard</strong>
       {TABS.map(([href, label]) => (
         <Link key={href} href={href} className={(href === "/" ? path === "/" : path.startsWith(href)) ? "active" : ""}>
           {label}
