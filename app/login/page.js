@@ -6,6 +6,7 @@ import { jfetch } from "@/components/ui";
 export default function Login() {
   const router = useRouter();
   const [f, setF] = useState({ username: "", password: "" });
+  const [show, setShow] = useState(false);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -24,14 +25,37 @@ export default function Login() {
   }
 
   return (
-    <form className="card login" onSubmit={submit}>
-      <h2>LIC Dashboard</h2>
-      <div className="grid" style={{ gridTemplateColumns: "1fr" }}>
-        <input placeholder="Username" autoFocus value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} />
-        <input placeholder="Password" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
-        {err && <div className="error">{err}</div>}
-        <button className="btn" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-      </div>
-    </form>
+    <div className="login-bg">
+      <form className="login-card" onSubmit={submit}>
+        <div className="login-logo">🛡️</div>
+        <h1>LIC Dashboard</h1>
+        <p className="muted">Sign in to manage your customers</p>
+
+        <label className="field">
+          <span>Username</span>
+          <input autoFocus autoComplete="username" placeholder="Enter username" value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} required />
+        </label>
+
+        <label className="field">
+          <span>Password</span>
+          <div className="pw">
+            <input
+              type={show ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Enter password"
+              value={f.password}
+              onChange={(e) => setF({ ...f, password: e.target.value })}
+              required
+            />
+            <button type="button" className="pw-toggle" onClick={() => setShow(!show)} aria-label={show ? "Hide password" : "Show password"}>
+              {show ? "Hide" : "Show"}
+            </button>
+          </div>
+        </label>
+
+        {err && <div className="login-error">{err}</div>}
+        <button className="btn login-btn" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+      </form>
+    </div>
   );
 }
