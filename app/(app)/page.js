@@ -2,11 +2,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { jfetch, showDate, money, Pager } from "@/components/ui";
+import PaymentModal from "@/components/PaymentModal";
 
 const label = (d) => (d === "0" ? "Due today" : d === "1" ? "Due in 1 day" : `Due in ${d} days`);
 const SIZE = 10;
 
-function Table({ rows }) {
+function Table({ rows, onPay }) {
   const [page, setPage] = useState(1);
   if (!rows.length) return <p className="muted">Nothing here.</p>;
   const pages = Math.ceil(rows.length / SIZE);
@@ -15,7 +16,7 @@ function Table({ rows }) {
     <>
       <div className="tablewrap">
         <table>
-          <thead><tr><th>Policy No</th><th>Plan</th><th>Customer</th><th>Mobile</th><th>Mode</th><th>Premium</th><th>Due</th><th>Days</th></tr></thead>
+          <thead><tr><th>Policy No</th><th>Plan</th><th>Customer</th><th>Mobile</th><th>Mode</th><th>Premium</th><th>Due</th><th>Days</th><th></th></tr></thead>
           <tbody>
             {rows.slice((cur - 1) * SIZE, cur * SIZE).map((p) => (
               <tr key={p._id}>
@@ -27,6 +28,7 @@ function Table({ rows }) {
                 <td>{money(p.premium)}</td>
                 <td>{showDate(p.dueDate)}</td>
                 <td><span className={"badge " + (p.daysLeft < 0 ? "red" : p.daysLeft <= 2 ? "amber" : "green")}>{p.daysLeft}</span></td>
+                <td><button className="btn" onClick={() => onPay(p)}>+ Add payment</button></td>
               </tr>
             ))}
           </tbody>
@@ -40,7 +42,9 @@ function Table({ rows }) {
 export default function Dashboard() {
   const [d, setD] = useState(null);
   const [err, setErr] = useState("");
-  useEffect(() => { jfetch("/api/dashboard").then(setD).catch((e) => setErr(e.message)); }, []);
+  const [pay, setPay] = useState(null);
+  const load = () => jfetch("/api/dashboard").then(setD).catch((e) => setErr(e.message));
+  useEffect(() => { load(); }, []);
 
   if (err) return <p className="error">{err}</p>;
   if (!d) return <p className="muted">Loading…</p>;
@@ -69,14 +73,15 @@ export default function Dashboard() {
         ))}
       </div>
       {d.overdue.length > 0 && (
-        <div className="card"><h3 className="error">Overdue</h3><Table rows={d.overdue} /></div>
+        <div className="card"><h3 className="error">Overdue</h3><Table rows={d.overdue} onPay={setPay} /></div>
       )}
       {Object.keys(d.buckets).sort((a, b) => a - b).map((k) => (
         <div className="card" key={k}>
           <h3>{label(k)} <span className="muted">({d.buckets[k].length})</span></h3>
-          <Table rows={d.buckets[k]} />
+          <Table rows={d.buckets[k]} onPay={setPay} />
         </div>
       ))}
+      {pay && <PaymentModal policy={pay} onClose={() => setPay(null)} onSaved={() => { setPay(null); load(); }} />}
     </>
   );
 }
